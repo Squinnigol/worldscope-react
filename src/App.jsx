@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WorldBankAPI } from '../js/WorldBankAPI.js';
 import { Cabecera } from './components/Cabecera.jsx';
 import { BuscadorPaises } from './components/BuscadorPaises.jsx';
+import { CreditosPlanetas, Planeta, Tierra } from './components/Planetas.jsx';
 import { FichaPais } from './components/FichaPais.jsx';
 import { VistaFavoritos } from './components/VistaFavoritos.jsx';
+import { VolverArriba } from './components/VolverArriba.jsx';
 
 const api = new WorldBankAPI();
 const claveFavoritos = 'worldscope-favoritos';
@@ -20,6 +22,7 @@ function leerFavoritos() {
 }
 
 export function App() {
+    const tituloPortada = useRef(null);
     const [ruta, setRuta] = useState(() => window.location.hash);
     const [favoritos, setFavoritos] = useState(leerFavoritos);
     const [errorGuardado, setErrorGuardado] = useState(false);
@@ -82,7 +85,7 @@ export function App() {
     return (
         <>
             <Cabecera totalFavoritos={favoritos.length} enFavoritos={enFavoritos} />
-            <main>
+            <main className={enFavoritos ? 'main-favoritos' : undefined}>
                 {errorGuardado && (
                     <p className="avisos" role="alert">No se pudieron guardar los favoritos en este navegador.</p>
                 )}
@@ -98,12 +101,25 @@ export function App() {
                 {enFavoritos ? (
                     <VistaFavoritos favoritos={favoritos} paises={catalogo.paises} onQuitar={quitarFavorito} />
                 ) : (
-                    <section id="vista-inicio" className="vista">
+                    <section id="vista-inicio" className={pais ? 'vista vista-con-ficha' : 'vista'}>
+                        {pais && (
+                            <div className="cielo-fugaces" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </div>
+                        )}
                         <div className={codigoPais === null ? 'inicio-portada' : 'inicio-portada inicio-portada-compacta'}>
+                            {pais && (
+                                <>
+                                    <Planeta id="mercurio" />
+                                    <Planeta id="saturno" />
+                                </>
+                            )}
                             <div className="globo-contenedor">
-                                <div className="globo" aria-hidden="true" />
+                                <Tierra />
                                 <div className="globo-capa">
-                                    <h1>Explora el mundo en datos</h1>
+                                    <h1 ref={tituloPortada} tabIndex={pais ? -1 : undefined}>Explora el mundo en datos</h1>
                                     <BuscadorPaises
                                         paises={catalogo.paises}
                                         disponible={catalogo.estado === 'listo'}
@@ -112,13 +128,15 @@ export function App() {
                             </div>
                         </div>
                         {pais && (
-                            <FichaPais
-                                key={pais.id}
-                                api={api}
-                                pais={pais}
-                                esFavorito={favoritos.includes(pais.id)}
-                                onAlternarFavorito={alternarFavorito}
-                            />
+                            <div className="fondo-ficha">
+                                <FichaPais
+                                    key={pais.id}
+                                    api={api}
+                                    pais={pais}
+                                    esFavorito={favoritos.includes(pais.id)}
+                                    onAlternarFavorito={alternarFavorito}
+                                />
+                            </div>
                         )}
                         {codigoPais !== null && !pais && catalogo.estado === 'listo' && (
                             <p className="avisos" role="status">País no encontrado.</p>
@@ -126,9 +144,22 @@ export function App() {
                     </section>
                 )}
             </main>
+            {pais && <VolverArriba key={pais.id} destino={tituloPortada} />}
             <footer className="pie">
-                <p>Datos del <a href="https://data.worldbank.org/">Banco Mundial</a></p>
-                <p>Imagen de la Tierra de NASA Blue Marble</p>
+                <div className="pie-interior">
+                    <a href="#/" className="pie-logo"><span aria-hidden="true">🌍</span> WorldScope</a>
+                    <div className="pie-fuentes">
+                        <p>Datos del <a href="https://data.worldbank.org/">Banco Mundial</a></p>
+                        <CreditosPlanetas />
+                        {enFavoritos && (
+                            <p>
+                                <a href="https://esawebb.org/images/weic2212a/">Nebulosa de la Tarántula</a>
+                                {' · NASA, ESA, CSA, and STScI · '}
+                                <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+                            </p>
+                        )}
+                    </div>
+                </div>
             </footer>
         </>
     );

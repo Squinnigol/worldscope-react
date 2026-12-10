@@ -5,6 +5,7 @@ WorldScope - Estilos base
 /* ---------- Variables ---------- */
 :root {
     --color-fondo: #f4f6fb;
+    --color-espacio: #0c111b;
     --color-superficie: #ffffff;
     --color-texto: #1c2333;
     --color-texto-suave: #5b6478;
@@ -229,26 +230,33 @@ main {
 /* ---------- Globo ---------- */
 .globo {
     --tam-globo: min(90vw, 65vh);
-    
+
+    position: relative;
     width: var(--tam-globo);
     height: var(--tam-globo);
     border-radius: 50%;
     background-image: url("../assets/img/earth-blue-marble.jpg");
     background-size: calc(var(--tam-globo) * 2) var(--tam-globo);
-    animation: girar 40s linear infinite;
     box-shadow:
     inset -40px -20px 60px rgba(0, 0, 0, 0.6),
     0 0 40px rgba(80, 160, 255, 0.5);
 }
 
-@keyframes girar {
-    from {
-        background-position: 0 0;
-    }
-    
-    to {
-        background-position: calc(var(--tam-globo) * 2) 0;
-    }
+.globo:has(.globo-rotacion[data-listo]) {
+    background-image: none;
+}
+
+.globo-rotacion {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.globo-rotacion:not([data-listo]),
+.cielo-planeta:has(.globo-rotacion[data-listo]) img {
+    visibility: hidden;
 }
 
 /* ---------- Portada de inicio ---------- */
@@ -298,6 +306,221 @@ main {
 }
 
 /* ---------- Resultado del país ---------- */
+.vista-con-ficha {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    background:
+        radial-gradient(circle at 20% 30%, #e1ebffbb 1px, transparent 2px) 0 0 / 230px 230px,
+        radial-gradient(circle at 70% 80%, #97a8c277 1px, transparent 2px) 0 0 / 310px 310px,
+        radial-gradient(circle at 38% 73%, #b4c9f270 0.6px, transparent 1.4px) 21px 13px / 103px 127px,
+        radial-gradient(circle at 63% 24%, #d7e3ff52 0.5px, transparent 1.2px) 9px 31px / 149px 97px,
+        radial-gradient(ellipse 75% 420px at 50% 150px, #192947, #101a2d 52%, var(--color-espacio));
+}
+
+.cielo-planeta {
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: var(--tam);
+    aspect-ratio: 1;
+    mix-blend-mode: screen;
+    opacity: 0.8;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.cielo-planeta::before {
+    content: "";
+    position: absolute;
+    inset: -27%;
+    background: radial-gradient(ellipse closest-side at 50% 48%, var(--halo) 36%, transparent 100%);
+}
+
+.cielo-planeta img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: screen;
+    filter: contrast(1.06);
+}
+
+.cielo-planeta-mercurio {
+    --tam: clamp(1.7rem, 3.4vw, 2.8rem);
+    --x: 10%;
+    --halo: #8fa9ce70;
+
+    top: clamp(1rem, 3.5vw, 2.6rem);
+    transform: translateX(-50%);
+}
+
+.cielo-planeta-venus {
+    --tam: clamp(2.6rem, 6vw, 4.7rem);
+    --x: 83%;
+    --halo: #ffd7a470;
+}
+
+.cielo-planeta-marte {
+    --tam: clamp(2rem, 4.3vw, 3.3rem);
+    --x: 37%;
+    --halo: #f3985e65;
+}
+
+.cielo-planeta-jupiter {
+    --tam: clamp(3.2rem, 7vw, 5.3rem);
+    --x: 73%;
+    --halo: #ddb68470;
+}
+
+.cielo-planeta-saturno {
+    --tam: clamp(6rem, 17vw, 14rem);
+    --x: 84%;
+    --halo: #d8c5a24d;
+
+    top: auto;
+    bottom: -0.5rem;
+    aspect-ratio: 640 / 477;
+    transform: translateX(-50%);
+}
+
+.cielo-planeta-saturno img {
+    object-fit: contain;
+}
+
+.cielo-planeta-saturno::before {
+    inset: -12% 2%;
+}
+
+.cielo-planeta-urano {
+    --tam: clamp(2.4rem, 5vw, 4rem);
+    --x: 46%;
+    --halo: #83dfe175;
+}
+
+.cielo-planeta-neptuno {
+    --tam: clamp(2.5rem, 5.5vw, 4.3rem);
+    --x: 89%;
+    --halo: #658cff85;
+}
+
+.grupo-cabecera {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(3.6rem, 7.5vw, 5.5rem);
+    margin-bottom: 0.4rem;
+}
+
+.grupo-cabecera h4 {
+    margin: 0;
+}
+
+.cierre-ficha {
+    position: relative;
+    min-height: clamp(3rem, 6vw, 4.8rem);
+    margin-top: 1.2rem;
+}
+
+.cielo-fugaces {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: min(100%, 30rem);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cielo-fugaces span,
+.zona-fugaz::before {
+    position: absolute;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f5fbff, #92c7ff 18%, transparent);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cielo-fugaces span {
+    top: 10%;
+    left: 34%;
+    width: clamp(3rem, 9vw, 8rem);
+    animation: estrella-fugaz 18s 0.6s linear infinite;
+}
+
+.cielo-fugaces span:nth-child(2) {
+    top: 34%;
+    left: 67%;
+    animation-delay: 5.2s;
+    animation-duration: 24s;
+}
+
+.cielo-fugaces span:nth-child(3) {
+    top: 3%;
+    left: 81%;
+    animation-delay: 9s;
+    animation-duration: 31s;
+}
+
+.zona-fugaz::before {
+    --fugaz-x: calc(-1 * clamp(3rem, 12vw, 7rem));
+    --fugaz-y: clamp(1.5rem, 6vw, 3.5rem);
+
+    content: "";
+    top: 20%;
+    left: 60%;
+    width: clamp(2.5rem, 10vw, 6.5rem);
+}
+
+.zona-fugaz.fugaz-visible::before {
+    animation: estrella-fugaz 15s 0.45s linear infinite;
+}
+
+.grupo-indicadores:nth-of-type(even) .zona-fugaz::before {
+    left: 72%;
+    animation-delay: 1.15s;
+    animation-duration: 18s;
+}
+
+.cierre-ficha::before {
+    left: 52%;
+}
+
+@keyframes estrella-fugaz {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(-27deg);
+    }
+
+    1.5% {
+        opacity: 0.9;
+    }
+
+    6%, 100% {
+        opacity: 0;
+        transform: translate(var(--fugaz-x, calc(-1 * min(29vw, 14rem))), var(--fugaz-y, min(15vw, 7rem))) rotate(-27deg);
+    }
+}
+
+.vista-con-ficha .inicio-portada {
+    position: relative;
+    background: none;
+}
+
+.fondo-ficha {
+    --color-superficie: #19263b;
+    --color-texto: #f1f5fb;
+    --color-texto-suave: #c1ccdc;
+    --color-borde: #354560;
+    --color-primario: #83baff;
+    --color-error: #ff9f9f;
+    --sombra: 0 3px 8px #03081335;
+
+    color: var(--color-texto);
+    color-scheme: dark;
+    background: linear-gradient(180deg, transparent, #0c111b55 300px);
+}
+
 .pais-cabecera {
     display: flex;
     align-items: center;
@@ -306,29 +529,112 @@ main {
     margin: 2rem 0 1rem;
 }
 
-.pais-cabecera h2 {
-    margin: 0;
+.pais-identidad {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: clamp(0.65rem, 2vw, 1rem);
 }
 
+.pais-identidad h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bandera-ficha {
+    flex-shrink: 0;
+    width: clamp(3.75rem, 9vw, 5rem);
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+    border: 1px solid #6c849f;
+    border-radius: 6px;
+    background: #131d2e;
+    box-shadow: var(--sombra);
+}
+
+.bandera-ficha[hidden] {
+    display: none;
+}
 
 .boton-favorito {
-    padding: 0.4rem 0.65rem;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    background: var(--color-superficie);
-    color: var(--color-texto);
-    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid #698bb3;
+    border-radius: 999px;
+    background: linear-gradient(155deg, #274568, #15243b);
+    color: #d3e6ff;
+    box-shadow: 0 0 12px #72adff30;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
     line-height: 1.5;
     cursor: pointer;
-    transition: transform 0.15s;
-}
-
-.boton-favorito[aria-pressed="true"] span {
-    color: #875b00;
 }
 
 .boton-favorito:hover {
-    transform: scale(1.15);
+    border-color: #9dc8ff;
+    background: linear-gradient(155deg, #34597f, #1d3453);
+}
+
+.boton-favorito:focus-visible {
+    outline: 2px solid #b6d6ff;
+    outline-offset: 3px;
+}
+
+.boton-favorito[aria-pressed="true"] {
+    border-color: #cfad68;
+    color: #ffdf97;
+    box-shadow: 0 0 12px #ffcf693d;
+}
+
+.favorito-icono {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.favorito-icono svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linejoin: round;
+}
+
+.boton-favorito[aria-pressed="true"] .favorito-icono svg {
+    fill: #ffcf69;
+    stroke: #ffcf69;
+}
+
+.favorito-destello {
+    position: absolute;
+    inset: -0.5rem;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 54% 6%, #fff6cf 1px, transparent 2px),
+        radial-gradient(circle at 94% 29%, #ffcf69 1px, transparent 2px),
+        radial-gradient(circle at 14% 33%, #fff6cf 1px, transparent 2px),
+        radial-gradient(circle at 79% 87%, #ffcf69 1px, transparent 2px),
+        radial-gradient(circle at 19% 84%, #ffcf69 1px, transparent 2px);
+    animation: destello-favorito 350ms ease-out both;
+}
+
+@keyframes destello-favorito {
+    from {
+        opacity: 1;
+        transform: scale(0.65);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.35);
+    }
 }
 
 .pais-cabecera p {
@@ -344,6 +650,10 @@ main {
 }
 
 .tarjeta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     padding: 1rem;
     background-color: var(--color-superficie);
     border: 1px solid var(--color-borde);
@@ -375,16 +685,163 @@ main {
     color: var(--color-error);
 }
 
+.tarjeta-historico {
+    margin-top: auto;
+    padding: 0.65rem 0 0;
+    border: 0;
+    background: none;
+    color: var(--color-primario);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tarjeta-historico::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radio);
+}
+
+.tarjeta:hover .tarjeta-historico {
+    text-decoration: underline;
+}
+
+.tarjeta-historico:focus-visible::after {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 3px;
+}
+
+.dialogo-historico {
+    width: min(42rem, calc(100% - 2rem));
+    max-height: 85dvh;
+    padding: clamp(0.9rem, 3vw, 1.5rem);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    box-shadow: var(--sombra);
+}
+
+.dialogo-historico::backdrop {
+    background: rgb(16 20 28 / 72%);
+}
+
+.historico-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.historico-cabecera h2,
+.historico-cabecera p {
+    margin: 0;
+}
+
+.historico-cabecera p,
+.grafico-historico figcaption {
+    color: var(--color-texto-suave);
+}
+
+.grafico-historico {
+    margin: 1rem 0;
+}
+
+.grafico-historico svg {
+    display: block;
+    width: 100%;
+}
+
+.grafico-historico text {
+    fill: var(--color-texto-suave);
+    font-size: 18px;
+}
+
+.grafico-historico line {
+    stroke: var(--color-borde);
+}
+
+.grafico-historico path {
+    fill: none;
+    stroke: var(--color-primario);
+    stroke-width: 2.5;
+}
+
+.grafico-historico circle {
+    fill: var(--color-primario);
+}
+
+.historico-trazado {
+    position: relative;
+}
+
+.historico-punto-activo line {
+    stroke: var(--color-texto-suave);
+    stroke-dasharray: 4 4;
+}
+
+.historico-punto-activo circle {
+    stroke: var(--color-superficie);
+    stroke-width: 2;
+}
+
+.historico-informacion {
+    position: absolute;
+    top: var(--punto-y);
+    left: clamp(5.5rem, var(--punto-x), calc(100% - 5.5rem));
+    display: grid;
+    gap: 0.1rem;
+    width: max-content;
+    max-width: min(11rem, 100%);
+    padding: 0.35rem 0.55rem;
+    border-radius: 6px;
+    background: var(--color-texto);
+    color: var(--color-superficie);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    transform: translate(-50%, calc(-100% - 8px));
+    pointer-events: none;
+}
+
+.historico-informacion[data-posicion="debajo"] {
+    transform: translate(-50%, 8px);
+}
+
+.tabla-historico summary {
+    cursor: pointer;
+}
+
+.tabla-historico table {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+}
+
+.tabla-historico th,
+.tabla-historico td {
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid var(--color-borde);
+    text-align: left;
+}
+
 .boton-quitar {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.5rem;
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 1.1rem;
+    font: inherit;
+    font-size: 0.875rem;
     color: var(--color-texto-suave);
 }
 
 .boton-quitar:hover {
     color: var(--color-error);
+    text-decoration: underline;
 }
 
 /* ---------- Vistas de React ---------- */
@@ -468,37 +925,279 @@ main {
     cursor: pointer;
 }
 
-.lista-favoritos {
-    max-width: 40rem;
-    list-style: none;
+.boton-volver-arriba {
+    position: fixed;
+    z-index: 90;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    right: max(1rem, env(safe-area-inset-right));
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
     padding: 0;
+    border: 1px solid #97c5ff;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #497bac, #234871 64%, #1a3150);
+    box-shadow: 0 0 16px #72adff52, 0 4px 12px #0308139c;
+    cursor: pointer;
+}
+
+.boton-volver-arriba:hover {
+    background: radial-gradient(circle at 38% 30%, #578dbe, #2d5986 64%, #1a3150);
+}
+
+.boton-volver-arriba:focus-visible {
+    outline: 2px solid #b6d6ff;
+    outline-offset: 3px;
+}
+
+.cohete {
+    display: block;
+    width: 2.45rem;
+    height: 3.1rem;
+    transform: translateY(4px);
+}
+
+.cohete-llama {
+    opacity: 0;
+    transform-origin: 50% 65%;
+}
+
+.boton-volver-arriba[data-despegando] {
+    z-index: 110;
+    border-color: transparent;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    transform: translateY(var(--desplazamiento-cohete, 0px));
+    pointer-events: none;
+}
+
+.boton-volver-arriba[data-despegando] .cohete {
+    filter: drop-shadow(0 3px 6px #ff954a80);
+}
+
+.boton-volver-arriba[data-despegando] .cohete-llama {
+    opacity: 1;
+    animation: cohete-encendido 120ms ease-in-out infinite alternate;
+}
+
+@keyframes cohete-encendido {
+    from {
+        transform: scaleY(0.72);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.main-favoritos {
+    --color-superficie: #19263b;
+    --color-texto: #f1f5fb;
+    --color-texto-suave: #c1ccdc;
+    --color-borde: #405673;
+    --color-primario: #a7ccff;
+    --color-error: #ffaaaa;
+    color: var(--color-texto);
+    color-scheme: dark;
+    background:
+        linear-gradient(180deg, #0b13254d, #0c111ba6 350px, var(--color-espacio) 720px),
+        linear-gradient(105deg, #0c111be8 8%, #0c111b18 84%),
+        url("../assets/img/nebulosa-tarantula.webp") center top / max(100%, 60rem) auto no-repeat,
+        var(--color-espacio);
+}
+
+.vista-favoritos {
+    max-width: 64rem;
+    padding-block: clamp(2.4rem, 6vw, 4.8rem);
+}
+
+.favoritos-encabezado {
+    margin-bottom: 1.5rem;
+}
+
+.favoritos-encabezado h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.favoritos-encabezado h1 span {
+    color: #ffcf69;
+    text-shadow: 0 0 16px #ffcf6966;
+}
+
+.favoritos-encabezado p {
+    margin: 0.45rem 0 0;
+    color: var(--color-texto-suave);
+}
+
+.lista-favoritos {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-favoritos li,
+.favoritos-vacio {
+    padding: clamp(0.7rem, 2vw, 1rem);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+    box-shadow: 0 4px 16px #03081354;
 }
 
 .lista-favoritos li {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    background: var(--color-superficie);
+    gap: clamp(0.25rem, 2vw, 1rem);
 }
 
-.pie {
-    padding: 1rem;
-    text-align: center;
+.favorito-enlace {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+    color: var(--color-texto);
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.favorito-enlace .bandera-ficha {
+    width: clamp(3rem, 9vw, 4.5rem);
+}
+
+.favorito-pais {
+    display: grid;
+    flex: 1;
+    gap: 0.15rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.favorito-pais strong {
+    font-size: 1.1rem;
+}
+
+.favorito-pais > span,
+.favoritos-vacio p {
     color: var(--color-texto-suave);
+}
+
+.favorito-pais > span {
     font-size: 0.85rem;
 }
 
+.favorito-ver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid #6c91bd;
+    border-radius: 6px;
+    color: var(--color-primario);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.favorito-enlace:hover .favorito-ver,
+a.favorito-ver:hover {
+    background: #294263;
+}
+
+.favorito-enlace:focus-visible,
+.favorito-ver:focus-visible,
+.boton-quitar:focus-visible {
+    outline: 2px solid #b6d6ff;
+    outline-offset: 3px;
+}
+
+.favoritos-vacio p {
+    margin: 0 0 0.85rem;
+}
+
+@media (max-width: 550px) {
+    .lista-favoritos li {
+        align-items: flex-start;
+    }
+
+    .favorito-enlace {
+        flex-wrap: wrap;
+        gap: 0.55rem 0.65rem;
+    }
+
+    .favorito-enlace .favorito-pais {
+        flex-basis: calc(100% - 4.5rem);
+    }
+}
+
+.pie {
+    padding: 1.35rem var(--espacio);
+    border-top: 1px solid #263852;
+    background:
+        radial-gradient(circle at 35% 78%, #cbdcff55 0.7px, transparent 1.5px) 0 0 / 154px 103px,
+        linear-gradient(165deg, #121e33, var(--color-espacio) 66%);
+    color: #c1ccdc;
+    font-size: 0.85rem;
+}
+
+.pie-interior {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.55rem 1.5rem;
+    max-width: calc(var(--ancho-max) - var(--espacio) * 2);
+    margin: 0 auto;
+}
+
+.pie-fuentes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+}
+
 .pie p {
-    margin: 0.25rem 0;
+    margin: 0;
+}
+
+.pie a {
+    color: #a7ccff;
+    text-underline-offset: 0.18em;
+}
+
+.pie .pie-logo {
+    color: #f1f5fb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pie .pie-logo:hover {
+    text-decoration: underline;
+}
+
+.pie-planetas summary {
+    cursor: pointer;
+    width: fit-content;
+}
+
+.pie-planetas ul {
+    margin: 0.3rem 0 0;
+    padding-inline-start: 1.2rem;
+    overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .globo {
+    .cielo-fugaces span,
+    .zona-fugaz.fugaz-visible::before,
+    .boton-volver-arriba[data-despegando] .cohete-llama,
+    .favorito-destello {
         animation: none;
     }
 }

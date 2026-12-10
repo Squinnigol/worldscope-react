@@ -1,6 +1,6 @@
 # WorldScope
 
-Explora países con datos del Banco Mundial. Cada ficha reúne 15 indicadores de demografía, economía, salud y sociedad, con el último valor disponible y su año.
+Explora países con datos del Banco Mundial. Cada ficha reúne 15 indicadores de demografía, economía, salud y sociedad, con el último valor disponible y su año. Abre una tarjeta y pasa el ratón por el gráfico histórico para consultar el valor de cada año.
 
 ## Arranque local
 

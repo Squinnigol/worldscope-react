@@ -5,7 +5,7 @@ const formatoGrande = new Intl.NumberFormat('es-ES', {
     maximumFractionDigits: 2,
 });
 
-export function TarjetaIndicador({ indicador, dato }) {
+export function TarjetaIndicador({ indicador, dato, onAbrirHistorico }) {
     let texto = 'Cargando…';
     let detalle = indicador.unidad;
 
@@ -24,6 +24,15 @@ export function TarjetaIndicador({ indicador, dato }) {
             <h5>{indicador.nombre}</h5>
             <p className="tarjeta-valor">{texto}</p>
             <p className="tarjeta-detalle">{detalle}</p>
+            <button
+                type="button"
+                className="tarjeta-historico"
+                aria-haspopup="dialog"
+                aria-label={`Ver histórico de ${indicador.nombre}`}
+                onClick={onAbrirHistorico}
+            >
+                Ver histórico <span aria-hidden="true">→</span>
+            </button>
         </article>
     );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MaquinaDeEscribir } from '../../js/MaquinaDeEscribir.js';
+import { BanderaPais } from './BanderaPais.jsx';
 
 function normalizar(texto) {
     return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -120,14 +121,7 @@ export function BuscadorPaises({ paises, disponible }) {
                                 }}
                                 onClick={limpiarBusqueda}
                             >
-                                {pais.iso2Code && (
-                                    <img
-                                        src={`https://flagcdn.com/w40/${pais.iso2Code.toLowerCase()}.png`}
-                                        alt=""
-                                        width={24}
-                                        onError={evento => { evento.currentTarget.hidden = true; }}
-                                    />
-                                )}
+                                <BanderaPais codigo={pais.iso2Code} />
                                 {pais.name}
                             </a>
                         </li>
