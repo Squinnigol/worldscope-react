@@ -8,6 +8,10 @@ export class Indicador {
         this.unidad = unidad;
     }
 
+    obtenerUltimoDato(api, codigoPais) {
+        return api.obtenerUltimoIndicador(codigoPais, this.codigo);
+    }
+
     async obtenerSerie(api, codigoPais) {
         const datos = await api.obtenerIndicador(codigoPais, this.codigo);
         const puntos = datos

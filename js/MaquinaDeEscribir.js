@@ -4,14 +4,26 @@ export class MaquinaDeEscribir {
         this.palabras = palabras;
         this.textoOriginal = input.placeholder;
         this.temporizador = null;
+        this.movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return;
-        }
+        this.alEnfocar = () => this.detener();
+        this.alDesenfocar = () => this.iniciar();
+        this.alCambiarPreferencia = () => {
+            if (this.movimientoReducido.matches) this.detener();
+            else this.iniciar();
+        };
 
-        this.input.addEventListener("focus", () => this.detener());
-        this.input.addEventListener("blur", () => this.iniciar());
+        this.input.addEventListener("focus", this.alEnfocar);
+        this.input.addEventListener("blur", this.alDesenfocar);
+        this.movimientoReducido.addEventListener("change", this.alCambiarPreferencia);
         this.iniciar();
+    }
+
+    destruir() {
+        this.detener();
+        this.input.removeEventListener("focus", this.alEnfocar);
+        this.input.removeEventListener("blur", this.alDesenfocar);
+        this.movimientoReducido.removeEventListener("change", this.alCambiarPreferencia);
     }
 
     elegirPalabra() {
@@ -20,6 +32,10 @@ export class MaquinaDeEscribir {
     }
 
     iniciar() {
+        if (this.movimientoReducido.matches || this.input.matches(":focus") || this.palabras.length === 0) {
+            return;
+        }
+        clearTimeout(this.temporizador);
         this.palabra = this.elegirPalabra();
         this.letras = 0;
         this.borrando = false;

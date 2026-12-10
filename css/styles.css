@@ -2,7 +2,7 @@
 WorldScope - Estilos base
 ========================================================== */
 
-/* ---------- Variables: tema claro (por defecto) ---------- */
+/* ---------- Variables ---------- */
 :root {
     --color-fondo: #f4f6fb;
     --color-superficie: #ffffff;
@@ -11,7 +11,6 @@ WorldScope - Estilos base
     --color-borde: #dde2ec;
     --color-primario: #1f6feb;
     --color-primario-suave: #e3edff;
-    --color-favorito: #f5b301;
     --color-error: #d64545;
     --color-cristal: rgba(255, 255, 255, 0.2);
     
@@ -24,25 +23,6 @@ WorldScope - Estilos base
     --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     
     color-scheme: light;
-}
-
-/* ---------- Variables: tema oscuro ---------- */
-/* Se activa desde JS con <html data-tema="oscuro"> */
-[data-tema="oscuro"] {
-    --color-fondo: #0d1117;
-    --color-superficie: #161b22;
-    --color-texto: #e6edf3;
-    --color-texto-suave: #9aa4b2;
-    --color-borde: #2a313c;
-    --color-primario: #58a6ff;
-    --color-primario-suave: #1a2a40;
-    --color-favorito: #f8c843;
-    --color-error: #ff6b6b;
-    --color-cristal: rgba(13, 17, 23, 0.45);
-    
-    --sombra: 0 2px 8px rgba(0, 0, 0, 0.4);
-    
-    color-scheme: dark;
 }
 
 /* ---------- Reset y base ---------- */
@@ -141,21 +121,6 @@ main {
     color: var(--color-primario);
 }
 
-#boton-tema {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    font-size: 1.2rem;
-    border: 1px solid var(--color-borde);
-    border-radius: 50%;
-    background-color: var(--color-fondo);
-    cursor: pointer;
-}
-
-#boton-tema:hover {
-    border-color: var(--color-primario);
-}
-
 /* ---------- Buscador (header e inicio) ---------- */
 .buscador {
     position: relative;
@@ -200,10 +165,6 @@ main {
     box-shadow: var(--sombra);
 }
 
-.buscador ul:empty {
-    display: none;
-}
-
 .buscador li {
     display: flex;
     align-items: center;
@@ -214,8 +175,13 @@ main {
 }
 
 .buscador li a:hover,
-.buscador li a:focus {
+.buscador li a:focus,
+.buscador li a[aria-selected="true"] {
     background-color: var(--color-fondo);
+}
+
+.buscador li a[aria-selected="true"] {
+    box-shadow: inset 3px 0 var(--color-primario);
 }
 
 .buscador li img {
@@ -223,7 +189,6 @@ main {
 }
 
 /* ---------- Cabecera responsive ---------- */
-/* En móvil: logo, menú y botón de tema en una sola línea */
 @media (max-width: 700px) {
     .cabecera {
         gap: 0.5rem;
@@ -261,10 +226,6 @@ main {
     text-align: center;
 }
 
-.contador[hidden] {
-    display: none;
-}
-
 /* ---------- Globo ---------- */
 .globo {
     --tam-globo: min(90vw, 65vh);
@@ -288,11 +249,6 @@ main {
     to {
         background-position: calc(var(--tam-globo) * 2) 0;
     }
-}
-
-/* ---------- Tema oscuro para el globo que muestra la Tierra de noche-- */
-[data-tema="oscuro"] .globo {
-    background-image: url("../assets/img/earth-night.jpg");
 }
 
 /* ---------- Portada de inicio ---------- */
@@ -334,19 +290,11 @@ main {
     color: rgba(255, 255, 255, 0.75);
 }
 
-.globo-capa h1,
-.globo-capa p {
+.globo-capa h1 {
     color: #ffffff;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-}
-
-.globo-capa h1 {
     font-size: clamp(1.8rem, 5vw, 3rem);
     margin: 0 0 0.5rem;
-}
-
-.globo-capa p {
-    margin: 0 0 1.5rem;
 }
 
 /* ---------- Resultado del país ---------- */
@@ -358,28 +306,25 @@ main {
     margin: 2rem 0 1rem;
 }
 
-.pais-cabecera img {
-    border-radius: 4px;
-    box-shadow: var(--sombra);
-}
-
 .pais-cabecera h2 {
     margin: 0;
 }
 
 
 .boton-favorito {
-    background: none;
-    border: none;
-    font-size: 2rem;
-    line-height: 1;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    font-size: 1rem;
+    line-height: 1.5;
     cursor: pointer;
-    color: var(--color-texto-suave);
     transition: transform 0.15s;
 }
 
-.boton-favorito[aria-pressed="true"] {
-    color: var(--color-favorito);
+.boton-favorito[aria-pressed="true"] span {
+    color: #875b00;
 }
 
 .boton-favorito:hover {
@@ -391,55 +336,6 @@ main {
     margin: 0;
     color: var(--color-texto-suave);
 }
-
-.selector-anio {
-    flex-basis: 100%;
-    max-width: 32rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    background: var(--color-superficie);
-}
-
-.selector-anio strong {
-    min-width: 4.5rem;
-    text-align: center;
-    font-size: 1.4rem;
-}
-
-.selector-anio button {
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    background: var(--color-fondo);
-    color: var(--color-texto);
-    font: inherit;
-    cursor: pointer;
-}
-
-.selector-anio button:hover {
-    border-color: var(--color-primario);
-}
-
-.selector-anio-barra {
-    flex-basis: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-texto-suave);
-    font-size: 0.85rem;
-}
-
-.selector-anio-barra input {
-    flex: 1;
-    accent-color: var(--color-primario);
-    cursor: pointer;
-}
-
 
 .rejilla {
     display: grid;
@@ -455,7 +351,7 @@ main {
     box-shadow: var(--sombra);
 }
 
-.tarjeta h4 {
+.tarjeta h5 {
     margin: 0 0 0.5rem;
     font-size: 0.95rem;
     color: var(--color-texto-suave);
@@ -479,104 +375,6 @@ main {
     color: var(--color-error);
 }
 
-.boton-arriba {
-    position: fixed;
-    right: 1.5rem;
-    bottom: 1.5rem;
-    width: 3rem;
-    height: 3rem;
-    border: none;
-    border-radius: 50%;
-    background: var(--color-primario);
-    color: #fff;
-    font-size: 1.5rem;
-    box-shadow: var(--sombra);
-    cursor: pointer;
-    z-index: 100;
-}
-
-.boton-arriba:hover {
-    transform: translateY(-3px);
-}
-
-.boton-arriba[hidden] {
-    display: none;
-}
-
-/* ===== Ventana del gráfico ===== */
-.dialogo-grafico {
-    width: min(900px, 95vw);
-    padding: 1rem 1.5rem 1.5rem;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    background: var(--color-superficie);
-    color: var(--color-texto);
-    box-shadow: var(--sombra);
-}
-
-.dialogo-grafico::backdrop {
-    background: rgba(0, 0, 0, 0.6);
-}
-
-.dialogo-cabecera {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-}
-
-.dialogo-titulo {
-    margin: 0;
-    font-size: 1.2rem;
-}
-
-.dialogo-cabecera button {
-    border: none;
-    background: none;
-    color: var(--color-texto-suave);
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-
-.dialogo-lienzo {
-    position: relative;
-    height: min(400px, 60vh);
-    margin-top: 1rem;
-}
-
-.tarjeta {
-    cursor: pointer;
-}
-
-.tarjeta:hover {
-    border-color: var(--color-primario);
-}
-
-.tabla-favoritos {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--color-superficie);
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: var(--sombra);
-}
-
-.tabla-favoritos th,
-.tabla-favoritos td {
-    padding: 0.75rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid var(--color-borde);
-}
-
-.tabla-favoritos th {
-    background: var(--color-primario-suave);
-}
-
-.tabla-favoritos img {
-    display: block;
-    border-radius: 2px;
-}
-
 .boton-quitar {
     background: none;
     border: none;
@@ -587,4 +385,120 @@ main {
 
 .boton-quitar:hover {
     color: var(--color-error);
+}
+
+/* ---------- Vistas de React ---------- */
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.buscador input {
+    width: 100%;
+}
+
+.buscador-grande ul {
+    z-index: 1;
+    color: var(--color-texto);
+    text-align: left;
+}
+
+.buscador li:has(a) {
+    padding: 0;
+}
+
+.buscador li a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.45rem 0.9rem;
+}
+
+.buscador li img {
+    flex-shrink: 0;
+}
+
+.buscador li img[hidden] {
+    display: none;
+}
+
+.grupo-indicadores + .grupo-indicadores {
+    margin-top: 1.5rem;
+}
+
+.inicio-portada-compacta {
+    min-height: 16rem;
+    padding: 1.5rem 1rem;
+}
+
+.inicio-portada-compacta .globo-contenedor {
+    width: min(100%, 42rem);
+    display: grid;
+    justify-items: center;
+}
+
+.inicio-portada-compacta .globo {
+    --tam-globo: min(55vw, 13rem);
+}
+
+.inicio-portada-compacta .globo-capa {
+    width: 100%;
+}
+
+.avisos {
+    max-width: var(--ancho-max);
+    margin: 0 auto;
+    padding: 0.75rem var(--espacio);
+}
+
+.avisos p {
+    margin: 0 0 0.5rem;
+}
+
+.boton-secundario {
+    margin-bottom: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+    font: inherit;
+    cursor: pointer;
+}
+
+.lista-favoritos {
+    max-width: 40rem;
+    list-style: none;
+    padding: 0;
+}
+
+.lista-favoritos li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-superficie);
+}
+
+.pie {
+    padding: 1rem;
+    text-align: center;
+    color: var(--color-texto-suave);
+    font-size: 0.85rem;
+}
+
+.pie p {
+    margin: 0.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .globo {
+        animation: none;
+    }
 }

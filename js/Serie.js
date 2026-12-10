@@ -19,20 +19,11 @@ export class Serie {
         return ultimo.anio;
     }
 
-
     valorEnAnio(anio) {
         const punto = this.puntos.find(p => p.anio === anio);
         if (punto === undefined) {
             return null;
         }
         return punto.valor;
-    }
-
-    anios() {
-        return this.puntos.map(p => p.anio);
-    }
-
-    valores() {
-        return this.puntos.map(p => p.valor);
     }
 }
