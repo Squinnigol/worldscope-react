@@ -127,7 +127,7 @@ function GraficoHistorico({ puntos, unidad }) {
     );
 }
 
-export function DialogoHistorico({ api, pais, indicador, onCerrar }) {
+export function DialogoHistorico({ api, pais, indicador, onSerie, onCerrar }) {
     const dialogo = useRef(null);
     const [resultado, setResultado] = useState({ estado: 'cargando' });
     const [intento, setIntento] = useState(0);
@@ -145,17 +145,17 @@ export function DialogoHistorico({ api, pais, indicador, onCerrar }) {
         indicador.obtenerSerie(api, codigoPais)
             .then(serie => {
                 if (!vigente) return;
-                const puntos = serie.puntos
-                    .filter(({ anio, valor }) => Number.isInteger(anio) && Number.isFinite(valor))
-                    .sort((a, b) => a.anio - b.anio);
+                const puntos = serie.puntos;
+                onSerie(indicador.codigo, serie);
                 setResultado(puntos.length > 0 ? { estado: 'listo', puntos } : { estado: 'vacio' });
             })
-            .catch(() => {
+            .catch(error => {
+                console.error(`Error al cargar el histórico de ${indicador.codigo} para ${codigoPais}:`, error);
                 if (vigente) setResultado({ estado: 'error' });
             });
 
         return () => { vigente = false; };
-    }, [api, codigoPais, indicador, intento]);
+    }, [api, codigoPais, indicador, intento, onSerie]);
 
     function reintentar() {
         setResultado({ estado: 'cargando' });

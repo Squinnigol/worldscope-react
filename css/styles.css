@@ -374,18 +374,23 @@ main {
 }
 
 .cielo-planeta-saturno {
-    --tam: clamp(6rem, 17vw, 14rem);
+    --tam: clamp(7.5rem, 21vw, 17rem);
     --x: 84%;
-    --halo: #d8c5a24d;
+    --halo: #d8c5a226;
 
     top: auto;
     bottom: -0.5rem;
     aspect-ratio: 640 / 477;
+    opacity: 1;
     transform: translateX(-50%);
 }
 
 .cielo-planeta-saturno img {
     object-fit: contain;
+}
+
+.cielo-planeta-saturno .globo-rotacion {
+    filter: contrast(1.18);
 }
 
 .cielo-planeta-saturno::before {

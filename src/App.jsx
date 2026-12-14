@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { WorldBankAPI } from '../js/WorldBankAPI.js';
+import { normalizarPaises, WorldBankAPI } from './lib/WorldBankAPI.js';
+import respaldoBancoMundial from './data/banco-mundial.json';
 import { Cabecera } from './components/Cabecera.jsx';
 import { BuscadorPaises } from './components/BuscadorPaises.jsx';
 import { CreditosPlanetas, Planeta, Tierra } from './components/Planetas.jsx';
@@ -8,6 +9,7 @@ import { VistaFavoritos } from './components/VistaFavoritos.jsx';
 import { VolverArriba } from './components/VolverArriba.jsx';
 
 const api = new WorldBankAPI();
+const paisesLocales = normalizarPaises(respaldoBancoMundial.paises);
 const claveFavoritos = 'worldscope-favoritos';
 
 function leerFavoritos() {
@@ -26,8 +28,7 @@ export function App() {
     const [ruta, setRuta] = useState(() => window.location.hash);
     const [favoritos, setFavoritos] = useState(leerFavoritos);
     const [errorGuardado, setErrorGuardado] = useState(false);
-    const [catalogo, setCatalogo] = useState({ estado: 'cargando', paises: [] });
-    const [intento, setIntento] = useState(0);
+    const [paises, setPaises] = useState(paisesLocales);
 
     useEffect(() => {
         function actualizarRuta() {
@@ -52,20 +53,18 @@ export function App() {
         let vigente = true;
 
         api.obtenerPaises()
-            .then(paises => {
-                if (vigente) setCatalogo({ estado: 'listo', paises });
+            .then(actualizados => {
+                if (!vigente) return;
+                const porCodigo = new Map(paisesLocales.map(pais => [pais.id, pais]));
+                actualizados.forEach(pais => porCodigo.set(pais.id, pais));
+                setPaises([...porCodigo.values()]);
             })
-            .catch(() => {
-                if (vigente) setCatalogo({ estado: 'error', paises: [] });
+            .catch(error => {
+                if (vigente) console.warn('No se pudo actualizar el catálogo del Banco Mundial.', error);
             });
 
         return () => { vigente = false; };
-    }, [intento]);
-
-    function reintentarCatalogo() {
-        setCatalogo({ estado: 'cargando', paises: [] });
-        setIntento(anterior => anterior + 1);
-    }
+    }, []);
 
     function alternarFavorito(codigo) {
         setFavoritos(anteriores => anteriores.includes(codigo)
@@ -79,8 +78,7 @@ export function App() {
 
     const enFavoritos = ruta === '#/favoritos';
     const codigoPais = ruta.startsWith('#/pais/') ? ruta.slice(7) : null;
-    const pais = catalogo.paises.find(actual => actual.id === codigoPais);
-    const necesitaCatalogo = !enFavoritos || favoritos.length > 0;
+    const pais = paises.find(actual => actual.id === codigoPais);
 
     return (
         <>
@@ -89,17 +87,8 @@ export function App() {
                 {errorGuardado && (
                     <p className="avisos" role="alert">No se pudieron guardar los favoritos en este navegador.</p>
                 )}
-                {necesitaCatalogo && catalogo.estado === 'cargando' && (
-                    <p className="avisos" role="status">Cargando países…</p>
-                )}
-                {necesitaCatalogo && catalogo.estado === 'error' && (
-                    <div className="avisos">
-                        <p role="alert">No se pudo cargar el catálogo de países del Banco Mundial.</p>
-                        <button className="boton-secundario" type="button" onClick={reintentarCatalogo}>Reintentar</button>
-                    </div>
-                )}
                 {enFavoritos ? (
-                    <VistaFavoritos favoritos={favoritos} paises={catalogo.paises} onQuitar={quitarFavorito} />
+                    <VistaFavoritos favoritos={favoritos} paises={paises} onQuitar={quitarFavorito} />
                 ) : (
                     <section id="vista-inicio" className={pais ? 'vista vista-con-ficha' : 'vista'}>
                         {pais && (
@@ -121,8 +110,8 @@ export function App() {
                                 <div className="globo-capa">
                                     <h1 ref={tituloPortada} tabIndex={pais ? -1 : undefined}>Explora el mundo en datos</h1>
                                     <BuscadorPaises
-                                        paises={catalogo.paises}
-                                        disponible={catalogo.estado === 'listo'}
+                                        paises={paises}
+                                        disponible
                                     />
                                 </div>
                             </div>
@@ -138,7 +127,7 @@ export function App() {
                                 />
                             </div>
                         )}
-                        {codigoPais !== null && !pais && catalogo.estado === 'listo' && (
+                        {codigoPais !== null && !pais && (
                             <p className="avisos" role="status">País no encontrado.</p>
                         )}
                     </section>

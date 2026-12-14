@@ -66,8 +66,8 @@ export function prepararPlaneta(lienzo, textura, { inclinacion, vista }, textura
     const cosenoLatitud = Math.cos(latitud);
     const senoLatitud = Math.sin(latitud);
     const tieneAnillos = Boolean(texturaAnillos);
-    lienzo.width = tieneAnillos ? 280 : diametro;
-    lienzo.height = tieneAnillos ? 208 : diametro;
+    lienzo.width = tieneAnillos ? Math.round(diametro * 280 / 112) : diametro;
+    lienzo.height = tieneAnillos ? Math.round(diametro * 208 / 112) : diametro;
     const contexto = lienzo.getContext('2d');
     const esfera = tieneAnillos ? crearLienzo(diametro, diametro) : lienzo;
     const contextoEsfera = esfera.getContext('2d');

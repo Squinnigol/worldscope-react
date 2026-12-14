@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { cargarTextura, prepararPlaneta } from '../../js/renderizarPlaneta.js';
+import { cargarTextura, prepararPlaneta } from '../lib/renderizarPlaneta.js';
 
 const intervalo = 1000 / 24;
 
@@ -46,10 +46,13 @@ export function GloboEnRotacion({ textura, ajustes, texturaAnillos }) {
         function ajustarResolucion() {
             if (!mapa) return;
 
-            const anchoFisico = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5);
+            const densidad = Math.min(window.devicePixelRatio || 1, texturaAnillos ? 2 : 1.5);
+            const anchoFisico = canvas.clientWidth * densidad;
             const diametro = ajustes.grande
                 ? Math.min(832, Math.max(224, Math.ceil(anchoFisico / 32) * 32))
-                : 112;
+                : texturaAnillos
+                    ? Math.min(224, Math.max(176, Math.ceil(anchoFisico / 2.5 / 16) * 16))
+                    : 112;
             if (diametro === resolucion) return;
 
             dibujar = prepararPlaneta(canvas, mapa, ajustes, mapaAnillos, diametro);
@@ -83,7 +86,7 @@ export function GloboEnRotacion({ textura, ajustes, texturaAnillos }) {
             if (enPantalla && !dibujar) cargar();
             sincronizar();
         });
-        const observadorTamano = ajustes.grande ? new ResizeObserver(ajustarResolucion) : null;
+        const observadorTamano = ajustes.grande || texturaAnillos ? new ResizeObserver(ajustarResolucion) : null;
 
         observador.observe(canvas);
         observadorTamano?.observe(canvas);

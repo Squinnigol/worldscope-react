@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { MaquinaDeEscribir } from '../../js/MaquinaDeEscribir.js';
+import { MaquinaDeEscribir } from '../lib/MaquinaDeEscribir.js';
 import { BanderaPais } from './BanderaPais.jsx';
 
 function normalizar(texto) {

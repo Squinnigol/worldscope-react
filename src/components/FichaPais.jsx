@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { catalogo } from '../../js/catalogo.js';
-import { IndicadorDerivado } from '../../js/IndicadorDerivado.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { catalogo } from '../lib/catalogo.js';
+import respaldoBancoMundial from '../data/banco-mundial.json';
+import { IndicadorDerivado } from '../lib/IndicadorDerivado.js';
 import { BanderaPais } from './BanderaPais.jsx';
 import { BotonFavorito } from './BotonFavorito.jsx';
 import { DialogoHistorico } from './DialogoHistorico.jsx';
@@ -16,7 +17,12 @@ for (const indicador of catalogo) {
     if (indicador instanceof IndicadorDerivado) derivados.push(indicador);
     else directos.push(indicador);
 }
-const codigosDirectos = directos.map(indicador => indicador.codigo);
+const lotesDirectos = [];
+for (let indice = 0; indice < directos.length; indice += 4) {
+    lotesDirectos.push(directos.slice(indice, indice + 4));
+}
+const fechaRespaldo = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UTC' })
+    .format(new Date(respaldoBancoMundial.fecha));
 const planetaPorCategoria = {
     Demografía: 'venus',
     Economía: 'marte',
@@ -30,6 +36,13 @@ export function FichaPais({ api, pais, esFavorito, onAlternarFavorito }) {
     const [intento, setIntento] = useState(0);
     const [indicadorSeleccionado, setIndicadorSeleccionado] = useState(null);
     const codigoPais = pais.id;
+    const respaldo = respaldoBancoMundial.indicadores[codigoPais];
+    const actualizarDesdeHistorico = useCallback((codigo, serie) => {
+        setDatos(anteriores => ({
+            ...anteriores,
+            [codigo]: { valor: serie.ultimoValor(), anio: serie.ultimoAnio() },
+        }));
+    }, []);
 
     useEffect(() => {
         const zonas = ficha.current.querySelectorAll('.zona-fugaz');
@@ -55,25 +68,42 @@ export function FichaPais({ api, pais, esFavorito, onAlternarFavorito }) {
                         [indicador.codigo]: dato,
                     }));
                 })
-                .catch(() => {
+                .catch(error => {
+                    console.error(`Error al cargar ${indicador.codigo} para ${codigoPais}:`, error);
                     if (vigente) {
-                        setDatos(anteriores => ({ ...anteriores, [indicador.codigo]: { error: true } }));
+                        setDatos(anteriores => Object.hasOwn(anteriores, indicador.codigo)
+                            ? anteriores
+                            : { ...anteriores, [indicador.codigo]: { error: true } });
                     }
                 });
         }
 
-        api.obtenerUltimosIndicadores(codigoPais, codigosDirectos)
-            .then(ultimos => {
-                if (vigente) setDatos(anteriores => ({ ...anteriores, ...ultimos }));
-            })
-            .catch(() => {
-                if (vigente) directos.forEach(cargarIndicador);
-            });
+        function cargarSinRespaldo(indicadores) {
+            indicadores.filter(indicador => !respaldo?.[indicador.codigo])
+                .forEach(cargarIndicador);
+        }
+
+        lotesDirectos.forEach(lote => {
+            if (lote.length === 1) {
+                cargarIndicador(lote[0]);
+                return;
+            }
+            api.obtenerUltimosIndicadores(codigoPais, lote.map(indicador => indicador.codigo))
+                .then(ultimos => {
+                    if (!vigente) return;
+                    setDatos(anteriores => ({ ...ultimos, ...anteriores }));
+                    cargarSinRespaldo(lote.filter(indicador => !Object.hasOwn(ultimos, indicador.codigo)));
+                })
+                .catch(error => {
+                    console.warn(`Error al cargar un grupo de indicadores para ${codigoPais}:`, error);
+                    if (vigente) cargarSinRespaldo(lote);
+                });
+        });
 
         derivados.forEach(cargarIndicador);
 
         return () => { vigente = false; };
-    }, [api, codigoPais, intento]);
+    }, [api, codigoPais, intento, respaldo]);
 
     function reintentar() {
         setDatos(anteriores => Object.fromEntries(
@@ -82,8 +112,16 @@ export function FichaPais({ api, pais, esFavorito, onAlternarFavorito }) {
         setIntento(anterior => anterior + 1);
     }
 
-    const hayError = Object.values(datos).some(dato => dato.error);
-    const cargando = Object.keys(datos).length < catalogo.length;
+    function datoVisible(codigo) {
+        const dato = datos[codigo];
+        if (Number.isFinite(dato?.valor) || !Object.hasOwn(respaldo ?? {}, codigo)) return dato;
+        const valorLocal = respaldo[codigo];
+        return valorLocal ? { valor: valorLocal[0], anio: valorLocal[1] } : { valor: null };
+    }
+
+    const hayError = catalogo.some(indicador => datoVisible(indicador.codigo)?.error);
+    const cargando = catalogo.some(indicador => !datoVisible(indicador.codigo));
+    const usaRespaldo = catalogo.some(({ codigo }) => respaldo?.[codigo] && !Number.isFinite(datos[codigo]?.valor));
 
     return (
         <section ref={ficha} className="bloque" aria-labelledby="nombre-pais">
@@ -96,10 +134,11 @@ export function FichaPais({ api, pais, esFavorito, onAlternarFavorito }) {
                 <p>{pais.region.value.trim()}{pais.capitalCity && ` · Capital: ${pais.capitalCity}`}</p>
             </div>
             <h3>Últimos datos disponibles</h3>
+            {usaRespaldo && <p>Algunos valores proceden de la copia del {fechaRespaldo}.</p>}
             {cargando && <p role="status">Cargando indicadores…</p>}
             {hayError && (
                 <div>
-                    <p role="alert">No se pudieron cargar todos los indicadores.</p>
+                    <p role="alert">No se pudieron cargar todos los indicadores del Banco Mundial. Comprueba tu conexión y vuelve a intentarlo.</p>
                     <button className="boton-secundario" type="button" onClick={reintentar}>Reintentar indicadores</button>
                 </div>
             )}
@@ -114,7 +153,7 @@ export function FichaPais({ api, pais, esFavorito, onAlternarFavorito }) {
                             <TarjetaIndicador
                                 key={indicador.codigo}
                                 indicador={indicador}
-                                dato={datos[indicador.codigo]}
+                                dato={datoVisible(indicador.codigo)}
                                 onAbrirHistorico={() => setIndicadorSeleccionado(indicador)}
                             />
                         ))}
@@ -129,6 +168,7 @@ export function FichaPais({ api, pais, esFavorito, onAlternarFavorito }) {
                     api={api}
                     pais={pais}
                     indicador={indicadorSeleccionado}
+                    onSerie={actualizarDesdeHistorico}
                     onCerrar={() => setIndicadorSeleccionado(null)}
                 />
             )}
